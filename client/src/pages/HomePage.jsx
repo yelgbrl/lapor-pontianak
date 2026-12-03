@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/useAuth'
 
@@ -29,51 +30,69 @@ const steps = [
 
 function HomePage() {
   const { user, logout } = useAuth()
+
   return (
     <div className="min-h-screen bg-white text-slate-800">
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="#" className="text-2xl font-extrabold tracking-tight text-blue-700">
+          <Link to="/" className="text-2xl font-extrabold tracking-tight text-blue-700">
             Lapor<span className="text-orange-500">!</span>
             <span className="ml-1 text-slate-800">Pontianak</span>
-          </a>
+          </Link>
 
           <div className="hidden items-center gap-8 md:flex">
-            <a href="#" className="font-medium text-blue-700">Beranda</a>
-            <a href="#kategori" className="text-slate-600 hover:text-blue-700">Kategori</a>
-            <a href="#cara-kerja" className="text-slate-600 hover:text-blue-700">Cara Kerja</a>
-            <a href="#kontak" className="text-slate-600 hover:text-blue-700">Tentang</a>
+            <Link to="/" className="font-medium text-blue-700">
+              Beranda
+            </Link>
+            <a href="#kategori" className="text-slate-600 hover:text-blue-700">
+              Kategori
+            </a>
+            <a href="#cara-kerja" className="text-slate-600 hover:text-blue-700">
+              Cara Kerja
+            </a>
+            <a href="#kontak" className="text-slate-600 hover:text-blue-700">
+              Tentang
+            </a>
           </div>
 
           <div className="flex items-center gap-3">
-  {user ? (
-    <>
-      <span className="hidden font-medium text-slate-700 sm:block">
-        Halo, {user.name}
-      </span>
-      <Link
-        to="/reports/create"
-        className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
-      >
-        Buat Laporan
-      </Link>
-      <button
-        onClick={logout}
-        className="font-semibold text-red-600 hover:text-red-700"
-      >
-        Keluar
-      </button>
-    </>
-  ) : (
-    <Link
-      to="/login"
-      className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
-    >
-      Masuk
-    </Link>
-  )}
-</div>
+            {user ? (
+              <>
+                <span className="hidden font-medium text-slate-700 sm:block">
+                  Halo, {user.name}
+                </span>
+
+                <Link
+                  to="/reports"
+                  className="font-semibold text-blue-700 hover:text-blue-800"
+                >
+                  Riwayat Laporan
+                </Link>
+
+                <Link
+                  to="/reports/create"
+                  className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                >
+                  Buat Laporan
+                </Link>
+
+                <button
+                  onClick={logout}
+                  className="font-semibold text-red-600 hover:text-red-700"
+                >
+                  Keluar
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+              >
+                Masuk
+              </Link>
+            )}
+          </div>
         </nav>
       </header>
 
@@ -212,8 +231,8 @@ function HomePage() {
             Jangan biarkan kerusakan infrastruktur terabaikan.
             Suarakan kepedulianmu melalui laporan masyarakat.
           </p>
-          <Link 
-            to="/login"
+          <Link
+            to={user ? '/reports/create' : '/login'}
             className="mt-8 inline-block rounded-xl bg-orange-500 px-8 py-4 font-bold text-white transition hover:bg-orange-600"
           >
             Mulai Buat Laporan →

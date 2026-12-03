@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import CreateReportPage from './pages/CreateReportPage'
+import ReportHistoryPage from './pages/ReportHistoryPage'
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/reports/create" element={<CreateReportPage />} />
+      <Route path="/reports" element={<ReportHistoryPage />} />
     </Routes>
   )
 }
