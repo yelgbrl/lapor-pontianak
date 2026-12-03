@@ -9,6 +9,7 @@ import {
 } from "../controllers/reportController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
+import { uploadReportPhoto } from "../middlewares/uploadMiddleware.js";
 
 const router = Router();
 
@@ -23,7 +24,7 @@ router.get("/all", roleMiddleware("ADMIN"), getAllReports);
 router.patch("/:id/status", roleMiddleware("ADMIN"), updateReportStatus);
 
 // Endpoint pengguna.
-router.post("/", createReport);
+router.post("/", uploadReportPhoto, createReport);
 router.get("/my", getMyReports);
 router.get("/:id", getReportById);
 
