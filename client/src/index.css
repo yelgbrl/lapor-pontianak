@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Source Sans 3", sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
+
+  --color-civic-950: #102F4B;
+  --color-civic-900: #174A78;
+  --color-civic-700: #2563A6;
+  --color-civic-100: #E8F0F7;
+
+  --color-paper: #FAFAF7;
+  --color-surface: #F1F4F6;
+  --color-ink: #202B36;
+  --color-muted: #667482;
+
+  --color-success: #287A54;
+  --color-warning: #A16207;
+  --color-danger: #C43D3D;
+}
+
+:root {
+  font-family: "Source Sans 3", sans-serif;
+  color: #202B36;
+  background: #FAFAF7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --civic-blue: #174A78;
+  --civic-blue-hover: #2563A6;
+  --paper: #FAFAF7;
+  --surface: #F1F4F6;
+  --ink: #202B36;
+  --muted: #667482;
+  --border: #DCE2E7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Source Sans 3", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(37, 99, 166, 0.35);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #FFFFFF;
+  background: #174A78;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Memastikan teks tombol biru selalu terbaca */
+a.bg-civic-900,
+a.bg-civic-700,
+button.bg-civic-900,
+button.bg-civic-700 {
+  color: #FFFFFF;
+}
+
+a.bg-civic-900:hover,
+a.bg-civic-700:hover,
+button.bg-civic-900:hover,
+button.bg-civic-700:hover {
+  color: #FFFFFF;
+}
