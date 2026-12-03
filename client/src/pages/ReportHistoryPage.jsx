@@ -120,6 +120,14 @@ function ReportHistoryPage() {
                 Tanggal:{' '}
                 {new Date(report.createdAt).toLocaleDateString('id-ID')}
               </p>
+              <div className="mt-5 border-t border-slate-100 pt-4">
+                <Link
+                  to={`/reports/${report.id}`}
+                  className="inline-block rounded-xl bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800"
+                >
+                  Lihat Detail →
+                </Link>
+              </div>
             </article>
           ))}
         </div>

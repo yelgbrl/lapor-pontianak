@@ -25,3 +25,14 @@ export const getMyReports = async () => {
 
   return response.data
 }
+
+// Mengambil detail laporan berdasarkan ID.
+export const getReportById = async (id) => {
+  const response = await api.get(`/reports/${id}`, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  })
+
+  return response.data
+}
