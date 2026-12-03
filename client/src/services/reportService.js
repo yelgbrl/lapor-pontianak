@@ -1,0 +1,16 @@
+import api from '../lib/api'
+
+export const getCategories = async () => {
+  const response = await api.get('/categories')
+  return response.data
+}
+
+export const createReport = async (reportData) => {
+  const response = await api.post('/reports', reportData, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  })
+
+  return response.data
+}

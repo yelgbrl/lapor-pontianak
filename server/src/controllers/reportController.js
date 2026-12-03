@@ -1,21 +1,22 @@
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+
 // Mengimpor Prisma Client untuk mengakses database.
 import prisma from "../config/prisma.js";
 
 // Controller untuk membuat laporan baru.
 export const createReport = async (req, res) => {
   try {
-    // Mengambil data laporan dari request body.
-    const { title, description, location, categoryId, photoUrl } = req.body;
+    const { title, description, location, categoryId } = req.body;
 
-    // Memeriksa kelengkapan data laporan.
-    if (!title || !description || !location || !categoryId || !photoUrl) {
+    // Memastikan seluruh data dan foto tersedia.
+    if (!title || !description || !location || !categoryId || !req.file) {
       return res.status(400).json({
         success: false,
-        message: "Semua data laporan wajib diisi.",
+        message: "Semua data laporan dan foto wajib diisi.",
       });
     }
 
-    // Memeriksa apakah kategori tersedia di database.
+    // Memastikan kategori tersedia di database.
     const category = await prisma.category.findUnique({
       where: { id: categoryId },
     });
@@ -23,24 +24,27 @@ export const createReport = async (req, res) => {
     if (!category) {
       return res.status(404).json({
         success: false,
-        message: "Kategori laporan tidak ditemukan.",
+        message: "Kategori tidak ditemukan.",
       });
     }
 
-    // Membuat kode pelacakan unik untuk laporan.
+    // Mengunggah foto ke Cloudinary.
+    const uploadedPhoto = await uploadToCloudinary(req.file.buffer);
+
+    // Membuat kode unik untuk pelacakan laporan.
     const trackingCode = `LPR-${Date.now()}-${Math.random()
       .toString(36)
       .substring(2, 7)
       .toUpperCase()}`;
 
-    // Menyimpan laporan baru ke database.
+    // Menyimpan laporan beserta URL foto ke database.
     const report = await prisma.report.create({
       data: {
         trackingCode,
         title,
         description,
         location,
-        photoUrl,
+        photoUrl: uploadedPhoto.secure_url,
         userId: req.user.id,
         categoryId,
       },
@@ -49,18 +53,17 @@ export const createReport = async (req, res) => {
       },
     });
 
-    // Mengirim respons setelah laporan berhasil dibuat.
     return res.status(201).json({
       success: true,
-      message: "Laporan berhasil dikirim.",
+      message: "Laporan berhasil dibuat.",
       data: report,
     });
   } catch (error) {
-    console.error("Kesalahan membuat laporan:", error);
+    console.error("Gagal membuat laporan:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Terjadi kesalahan pada server.",
+      message: "Terjadi kesalahan saat membuat laporan.",
     });
   }
 };
