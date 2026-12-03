@@ -30,6 +30,7 @@ const steps = [
 
 function HomePage() {
   const { user, logout } = useAuth()
+  const isAdmin = user?.role === 'ADMIN'
 
   return (
     <div className="min-h-screen bg-white text-slate-800">
@@ -63,19 +64,30 @@ function HomePage() {
                   Halo, {user.name}
                 </span>
 
-                <Link
-                  to="/reports"
-                  className="font-semibold text-blue-700 hover:text-blue-800"
-                >
-                  Riwayat Laporan
-                </Link>
+                {isAdmin ? (
+                  <Link
+                    to="/admin"
+                    className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                  >
+                    Dashboard Admin
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      to="/reports"
+                      className="font-semibold text-blue-700 hover:text-blue-800"
+                    >
+                      Riwayat Laporan
+                    </Link>
 
-                <Link
-                  to="/reports/create"
-                  className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
-                >
-                  Buat Laporan
-                </Link>
+                    <Link
+                      to="/reports/create"
+                      className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                    >
+                      Buat Laporan
+                    </Link>
+                  </>
+                )}
 
                 <button
                   onClick={logout}
@@ -231,12 +243,22 @@ function HomePage() {
             Jangan biarkan kerusakan infrastruktur terabaikan.
             Suarakan kepedulianmu melalui laporan masyarakat.
           </p>
-          <Link
-            to={user ? '/reports/create' : '/login'}
-            className="mt-8 inline-block rounded-xl bg-orange-500 px-8 py-4 font-bold text-white transition hover:bg-orange-600"
-          >
-            Mulai Buat Laporan →
-          </Link>
+
+          {isAdmin ? (
+            <Link
+              to="/admin"
+              className="mt-8 inline-block rounded-xl bg-orange-500 px-8 py-4 font-bold text-white transition hover:bg-orange-600"
+            >
+              Buka Dashboard Admin →
+            </Link>
+          ) : (
+            <Link
+              to={user ? '/reports/create' : '/login'}
+              className="mt-8 inline-block rounded-xl bg-orange-500 px-8 py-4 font-bold text-white transition hover:bg-orange-600"
+            >
+              Mulai Buat Laporan →
+            </Link>
+          )}
         </section>
       </main>
 

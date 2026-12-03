@@ -1,29 +1,52 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../contexts/useAuth'
 import { getReportById } from '../services/reportService'
 
 function ReportDetailPage() {
   const { id } = useParams()
+  const { user } = useAuth()
+
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const isAdmin = user?.role === 'ADMIN'
+  const backPath = isAdmin ? '/admin' : '/reports'
+  const backLabel = isAdmin
+    ? 'Kembali ke Dashboard Admin'
+    : 'Kembali ke Riwayat Laporan'
+
   useEffect(() => {
+    let active = true
+
     const fetchReport = async () => {
       try {
         const response = await getReportById(id)
-        setReport(response.data)
+
+        if (active) {
+          setReport(response.data)
+        }
       } catch (error) {
-        setError(
-          error.response?.data?.message || 'Gagal mengambil detail laporan.',
-        )
+        if (active) {
+          setError(
+            error.response?.data?.message ||
+              'Gagal mengambil detail laporan.',
+          )
+        }
       } finally {
-        setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
     fetchReport()
+
+    return () => {
+      active = false
+    }
   }, [id])
 
   const statusLabels = {
@@ -44,10 +67,10 @@ function ReportDetailPage() {
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-3xl">
         <Link
-          to="/reports"
+          to={backPath}
           className="font-semibold text-blue-700 hover:text-blue-800"
         >
-          ← Kembali ke Riwayat Laporan
+          ← {backLabel}
         </Link>
 
         <h1 className="mb-8 mt-8 text-3xl font-bold text-slate-800">
@@ -71,6 +94,7 @@ function ReportDetailPage() {
                 <p className="text-sm text-slate-500">
                   {report.category?.name}
                 </p>
+
                 <h2 className="mt-1 text-2xl font-bold text-slate-800">
                   {report.title}
                 </h2>
@@ -78,12 +102,27 @@ function ReportDetailPage() {
 
               <span
                 className={`h-fit w-fit rounded-full px-3 py-1 text-sm font-semibold ${
-                  statusColors[report.status] || 'bg-slate-100 text-slate-700'
+                  statusColors[report.status] ||
+                  'bg-slate-100 text-slate-700'
                 }`}
               >
                 {statusLabels[report.status] || report.status}
               </span>
             </div>
+
+            {isAdmin && (
+              <div className="mt-5 rounded-xl bg-blue-50 p-4">
+                <h3 className="font-semibold text-slate-800">
+                  Informasi Pelapor
+                </h3>
+                <p className="mt-2 text-sm text-slate-600">
+                  Nama: {report.user?.name || 'Tidak tersedia'}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Email: {report.user?.email || 'Tidak tersedia'}
+                </p>
+              </div>
+            )}
 
             {report.photoUrl && (
               <img
@@ -95,15 +134,21 @@ function ReportDetailPage() {
 
             <div className="mt-6 space-y-5">
               <div>
-                <h3 className="font-semibold text-slate-800">Deskripsi</h3>
+                <h3 className="font-semibold text-slate-800">
+                  Deskripsi
+                </h3>
                 <p className="mt-2 whitespace-pre-line text-slate-600">
                   {report.description}
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold text-slate-800">Lokasi</h3>
-                <p className="mt-2 text-slate-600">{report.location}</p>
+                <h3 className="font-semibold text-slate-800">
+                  Lokasi
+                </h3>
+                <p className="mt-2 text-slate-600">
+                  {report.location}
+                </p>
               </div>
 
               <div>
@@ -119,8 +164,9 @@ function ReportDetailPage() {
                 <h3 className="font-semibold text-slate-800">
                   Catatan Penanganan
                 </h3>
-                <p className="mt-2 text-slate-600">
-                  {report.handlingNote || 'Belum ada catatan penanganan.'}
+                <p className="mt-2 whitespace-pre-line text-slate-600">
+                  {report.handlingNote ||
+                    'Belum ada catatan penanganan.'}
                 </p>
               </div>
 
@@ -133,6 +179,17 @@ function ReportDetailPage() {
                 </p>
               </div>
             </div>
+
+            {isAdmin && (
+              <div className="mt-8 border-t border-slate-100 pt-5">
+                <Link
+                  to="/admin"
+                  className="inline-block rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                >
+                  Kelola Laporan di Dashboard →
+                </Link>
+              </div>
+            )}
           </article>
         )}
       </div>
