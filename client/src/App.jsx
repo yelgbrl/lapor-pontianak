@@ -1,3 +1,4 @@
+
 import { Routes, Route } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -5,6 +6,7 @@ import RegisterPage from './pages/RegisterPage'
 import CreateReportPage from './pages/CreateReportPage'
 import ReportHistoryPage from './pages/ReportHistoryPage'
 import ReportDetailPage from './pages/ReportDetailPage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
 
 function App() {
   return (
@@ -15,6 +17,7 @@ function App() {
       <Route path="/reports/create" element={<CreateReportPage />} />
       <Route path="/reports" element={<ReportHistoryPage />} />
       <Route path="/reports/:id" element={<ReportDetailPage />} />
+      <Route path="/admin" element={<AdminDashboardPage />} />
     </Routes>
   )
 }

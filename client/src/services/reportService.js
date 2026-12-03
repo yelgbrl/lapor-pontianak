@@ -36,3 +36,31 @@ export const getReportById = async (id) => {
 
   return response.data
 }
+
+
+// Mengambil seluruh laporan untuk dashboard admin.
+export const getAllReports = async () => {
+  const response = await api.get('/reports/all', {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  })
+
+  return response.data
+}
+
+// Memperbarui status dan catatan penanganan laporan.
+export const updateReportStatus = async (id, status, handlingNote) => {
+  const response = await api.patch(
+    `/reports/${id}/status`,
+    { status, handlingNote },
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    },
+  )
+
+  return response.data
+}
+
