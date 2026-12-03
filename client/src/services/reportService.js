@@ -14,3 +14,25 @@ export const createReport = async (reportData) => {
 
   return response.data
 }
+
+// Mengambil semua laporan milik pengguna yang sedang login.
+export const getMyReports = async () => {
+  const response = await api.get('/reports/my', {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  })
+
+  return response.data
+}
+
+// Mengambil detail laporan berdasarkan ID.
+export const getReportById = async (id) => {
+  const response = await api.get(`/reports/${id}`, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  })
+
+  return response.data
+}
