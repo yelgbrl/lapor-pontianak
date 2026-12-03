@@ -7,6 +7,7 @@ import CreateReportPage from './pages/CreateReportPage'
 import ReportHistoryPage from './pages/ReportHistoryPage'
 import ReportDetailPage from './pages/ReportDetailPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
+import TrackReportPage from './pages/TrackReportPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
       <Route path="/reports/create" element={<CreateReportPage />} />
       <Route path="/reports" element={<ReportHistoryPage />} />
       <Route path="/reports/:id" element={<ReportDetailPage />} />
+      <Route path="/track" element={<TrackReportPage />} />
       <Route path="/admin" element={<AdminDashboardPage />} />
     </Routes>
   )

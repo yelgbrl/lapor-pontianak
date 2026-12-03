@@ -7,18 +7,27 @@ import {
   updateReportStatus,
 } from '../services/reportService'
 
-const statusLabels = {
-  PENDING: 'Menunggu',
-  IN_PROGRESS: 'Sedang Diproses',
-  COMPLETED: 'Selesai',
-  REJECTED: 'Ditolak',
-}
-
-const statusColors = {
-  PENDING: 'bg-yellow-100 text-yellow-700',
-  IN_PROGRESS: 'bg-blue-100 text-blue-700',
-  COMPLETED: 'bg-green-100 text-green-700',
-  REJECTED: 'bg-red-100 text-red-700',
+const statusConfig = {
+  PENDING: {
+    label: 'Menunggu',
+    style: 'bg-amber-50 text-amber-800 border-amber-200',
+    marker: 'bg-amber-500',
+  },
+  IN_PROGRESS: {
+    label: 'Sedang Diproses',
+    style: 'bg-blue-50 text-blue-800 border-blue-200',
+    marker: 'bg-blue-600',
+  },
+  COMPLETED: {
+    label: 'Selesai',
+    style: 'bg-green-50 text-green-800 border-green-200',
+    marker: 'bg-green-600',
+  },
+  REJECTED: {
+    label: 'Ditolak',
+    style: 'bg-red-50 text-red-800 border-red-200',
+    marker: 'bg-red-600',
+  },
 }
 
 function ReportAdminCard({ report, onUpdated }) {
@@ -29,6 +38,21 @@ function ReportAdminCard({ report, onUpdated }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  const currentStatus = statusConfig[report.status] || {
+    label: report.status,
+    style: 'bg-surface text-muted border-[#DCE2E7]',
+    marker: 'bg-muted',
+  }
+
+  const formatDate = (date) =>
+    new Date(date).toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
 
   const handleUpdate = async () => {
     setSaving(true)
@@ -50,111 +74,161 @@ function ReportAdminCard({ report, onUpdated }) {
   }
 
   return (
-    <article className="rounded-2xl bg-white p-6 shadow-sm">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row">
-        <div>
-          <p className="text-sm text-slate-500">
-            {report.category?.name}
-          </p>
+    <article className="border border-[#DCE2E7] bg-white">
+      <div className="p-5 sm:p-7">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-civic-700">
+              {report.category?.name || 'Kategori tidak tersedia'}
+            </p>
 
-          <h2 className="mt-1 text-xl font-bold text-slate-800">
-            {report.title}
-          </h2>
+            <h3 className="mt-2 break-words font-display text-2xl leading-snug text-ink sm:text-3xl">
+              {report.title}
+            </h3>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Pelapor: {report.user?.name} ({report.user?.email})
-          </p>
+            <p className="mt-3 text-sm text-muted">
+              Pelapor: <span className="font-semibold text-ink">{report.user?.name || 'Tidak tersedia'}</span>
+            </p>
+            <p className="mt-1 break-all text-sm text-muted">
+              {report.user?.email || 'Email tidak tersedia'}
+            </p>
+          </div>
+
+          <span
+            className={`inline-flex w-fit shrink-0 items-center gap-2 border px-3 py-2 text-xs font-bold ${currentStatus.style}`}
+          >
+            <span className={`h-2 w-2 rounded-full ${currentStatus.marker}`} />
+            {currentStatus.label}
+          </span>
         </div>
 
-        <span
-          className={`h-fit w-fit rounded-full px-3 py-1 text-sm font-semibold ${
-            statusColors[report.status] || 'bg-slate-100 text-slate-700'
-          }`}
-        >
-          {statusLabels[report.status] || report.status}
-        </span>
-      </div>
-
-      <div className="mt-5 space-y-2 text-sm text-slate-600">
-        <p>
-          <strong>Lokasi:</strong> {report.location}
-        </p>
-        <p>
-          <strong>Kode:</strong> {report.trackingCode}
-        </p>
-        <p>
-          <strong>Tanggal:</strong>{' '}
-          {new Date(report.createdAt).toLocaleString('id-ID')}
-        </p>
-        <p>
-          <strong>Deskripsi:</strong> {report.description}
-        </p>
-      </div>
-
-      {report.photoUrl && (
-        <img
-          src={report.photoUrl}
-          alt={`Foto laporan ${report.title}`}
-          className="mt-5 max-h-64 w-full rounded-xl object-cover"
-        />
-      )}
-
-      <div className="mt-6 border-t border-slate-100 pt-5">
-        <h3 className="font-bold text-slate-800">
-          Tindak Lanjut Laporan
-        </h3>
-
-        <label className="mt-4 block text-sm font-medium text-slate-700">
-          Status Laporan
-        </label>
-
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-          className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-600"
-        >
-          <option value="PENDING">Menunggu</option>
-          <option value="IN_PROGRESS">Sedang Diproses</option>
-          <option value="COMPLETED">Selesai</option>
-          <option value="REJECTED">Ditolak</option>
-        </select>
-
-        <label className="mt-4 block text-sm font-medium text-slate-700">
-          Catatan Penanganan
-        </label>
-
-        <textarea
-          value={handlingNote}
-          onChange={(event) => setHandlingNote(event.target.value)}
-          rows="3"
-          placeholder="Tuliskan catatan tindak lanjut laporan..."
-          className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-600"
-        />
-
-        {message && (
-          <p className="mt-3 text-sm text-green-600">{message}</p>
+        {report.photoUrl && (
+          <img
+            src={report.photoUrl}
+            alt={`Foto laporan ${report.title}`}
+            className="mt-6 max-h-[360px] w-full bg-surface object-contain"
+          />
         )}
 
-        {error && (
-          <p className="mt-3 text-sm text-red-600">{error}</p>
-        )}
+        <div className="mt-6 grid gap-5 border-y border-[#E8ECEF] py-5 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+              Lokasi
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">
+              {report.location}
+            </p>
+          </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            onClick={handleUpdate}
-            disabled={saving}
-            className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
-          >
-            {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
-          </button>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+              Kode pelacakan
+            </p>
+            <p className="mt-2 break-all font-mono text-sm font-semibold text-civic-900">
+              {report.trackingCode}
+            </p>
+          </div>
 
-          <Link
-            to={`/reports/${report.id}`}
-            className="rounded-xl border border-blue-700 px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50"
-          >
-            Lihat Detail
-          </Link>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+              Tanggal laporan
+            </p>
+            <p className="mt-2 text-sm text-ink">
+              {formatDate(report.createdAt)}
+            </p>
+          </div>
         </div>
+
+        <section className="mt-6">
+          <h4 className="text-sm font-bold text-ink">
+            Deskripsi laporan
+          </h4>
+          <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#52606D]">
+            {report.description}
+          </p>
+        </section>
+
+        <section className="mt-7 border-t border-[#DCE2E7] pt-6">
+          <div className="mb-5">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-civic-700">
+              Tindak lanjut
+            </p>
+            <h4 className="mt-1 font-display text-2xl text-ink">
+              Perbarui laporan
+            </h4>
+          </div>
+
+          <div className="grid gap-5">
+            <div>
+              <label
+                htmlFor={`status-${report.id}`}
+                className="mb-2 block text-sm font-semibold text-ink"
+              >
+                Status laporan
+              </label>
+
+              <select
+                id={`status-${report.id}`}
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+                className="w-full border border-[#C9D2DA] bg-paper px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-civic-700"
+              >
+                <option value="PENDING">Menunggu</option>
+                <option value="IN_PROGRESS">Sedang Diproses</option>
+                <option value="COMPLETED">Selesai</option>
+                <option value="REJECTED">Ditolak</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={`note-${report.id}`}
+                className="mb-2 block text-sm font-semibold text-ink"
+              >
+                Catatan penanganan
+              </label>
+
+              <textarea
+                id={`note-${report.id}`}
+                value={handlingNote}
+                onChange={(event) => setHandlingNote(event.target.value)}
+                rows={4}
+                placeholder="Tuliskan informasi tindak lanjut laporan..."
+                className="w-full resize-y border border-[#C9D2DA] bg-paper px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-[#8A969F] focus:border-civic-700"
+              />
+            </div>
+          </div>
+
+          {message && (
+            <p role="status" className="mt-4 text-sm font-semibold text-success">
+              {message}
+            </p>
+          )}
+
+          {error && (
+            <p role="alert" className="mt-4 text-sm font-semibold text-danger">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleUpdate}
+              disabled={saving}
+              className="bg-civic-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-civic-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+            </button>
+
+            <Link
+              to={`/reports/${report.id}`}
+              className="border border-civic-900 px-5 py-3 text-center text-sm font-bold text-civic-900 transition-colors hover:bg-civic-100"
+            >
+              Lihat Detail
+            </Link>
+          </div>
+        </section>
       </div>
     </article>
   )
@@ -167,7 +241,6 @@ function AdminDashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Mengambil laporan dari API ketika dashboard pertama kali dibuka.
   useEffect(() => {
     let active = true
 
@@ -199,7 +272,6 @@ function AdminDashboardPage() {
     }
   }, [])
 
-  // Memuat ulang laporan setelah admin memperbarui status.
   const refreshReports = async () => {
     try {
       const response = await getAllReports()
@@ -215,15 +287,17 @@ function AdminDashboardPage() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-        <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
-          <h1 className="text-xl font-bold">Silakan Masuk</h1>
-          <p className="mt-2 text-slate-500">
-            Kamu harus login untuk mengakses dashboard.
+      <main className="flex min-h-screen items-center justify-center bg-paper px-5">
+        <div className="w-full max-w-md border border-[#DCE2E7] bg-white p-8 text-center">
+          <h1 className="font-display text-3xl text-ink">
+            Silakan Masuk
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            Kamu harus login terlebih dahulu untuk mengakses dashboard.
           </p>
           <Link
             to="/login"
-            className="mt-5 inline-block rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white"
+            className="mt-6 inline-block bg-civic-900 px-6 py-3 text-sm font-bold text-white hover:bg-civic-700"
           >
             Masuk
           </Link>
@@ -234,17 +308,17 @@ function AdminDashboardPage() {
 
   if (user.role !== 'ADMIN') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-        <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
-          <h1 className="text-xl font-bold text-red-600">
+      <main className="flex min-h-screen items-center justify-center bg-paper px-5">
+        <div className="w-full max-w-md border border-[#DCE2E7] bg-white p-8 text-center">
+          <h1 className="font-display text-3xl text-danger">
             Akses Ditolak
           </h1>
-          <p className="mt-2 text-slate-500">
-            Halaman ini hanya dapat diakses oleh ADMIN.
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            Halaman ini hanya dapat diakses oleh administrator.
           </p>
           <Link
             to="/"
-            className="mt-5 inline-block rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white"
+            className="mt-6 inline-block bg-civic-900 px-6 py-3 text-sm font-bold text-white hover:bg-civic-700"
           >
             Kembali ke Beranda
           </Link>
@@ -253,41 +327,58 @@ function AdminDashboardPage() {
     )
   }
 
-  const totalReports = reports.length
-
-  const pendingReports = reports.filter(
-    (report) => report.status === 'PENDING',
-  ).length
-
-  const processingReports = reports.filter(
-    (report) => report.status === 'IN_PROGRESS',
-  ).length
-
-  const completedReports = reports.filter(
-    (report) => report.status === 'COMPLETED',
-  ).length
+  const summary = [
+    {
+      label: 'Total laporan',
+      value: reports.length,
+      color: 'text-civic-900',
+    },
+    {
+      label: 'Menunggu',
+      value: reports.filter((report) => report.status === 'PENDING').length,
+      color: 'text-amber-700',
+    },
+    {
+      label: 'Sedang diproses',
+      value: reports.filter((report) => report.status === 'IN_PROGRESS').length,
+      color: 'text-civic-700',
+    },
+    {
+      label: 'Selesai',
+      value: reports.filter((report) => report.status === 'COMPLETED').length,
+      color: 'text-success',
+    },
+    {
+      label: 'Ditolak',
+      value: reports.filter((report) => report.status === 'REJECTED').length,
+      color: 'text-danger',
+    },
+  ]
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-          <div>
-            <h1 className="text-2xl font-extrabold text-blue-700">
-              Lapor! Pontianak
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Dashboard Administrator
-            </p>
-          </div>
+    <main className="min-h-screen bg-paper">
+      <header className="border-b border-[#DCE2E7] bg-paper">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center bg-civic-900 text-sm font-bold text-white">
+              LP
+            </span>
+            <span className="text-lg font-bold tracking-tight text-ink">
+              Lapor<span className="text-civic-700">!</span>
+              <span className="ml-1 font-normal text-muted">Pontianak</span>
+            </span>
+          </Link>
 
           <div className="flex items-center gap-4">
-            <span className="text-sm font-medium text-slate-700">
-              Halo, {user.name}
-            </span>
+            <div className="hidden text-right sm:block">
+              <p className="text-xs text-muted">Administrator</p>
+              <p className="text-sm font-bold text-ink">{user.name}</p>
+            </div>
 
             <button
+              type="button"
               onClick={logout}
-              className="font-semibold text-red-600 hover:text-red-700"
+              className="border border-red-200 px-4 py-2 text-sm font-bold text-danger transition-colors hover:bg-red-50"
             >
               Keluar
             </button>
@@ -295,94 +386,112 @@ function AdminDashboardPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+        <section className="flex flex-col justify-between gap-6 border-b border-[#DCE2E7] pb-9 md:flex-row md:items-end">
           <div>
-            <h2 className="text-3xl font-bold text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-civic-700">
+              Panel administrator
+            </p>
+            <h1 className="mt-3 font-display text-4xl text-ink sm:text-5xl">
               Dashboard Admin
-            </h2>
-            <p className="mt-2 text-slate-500">
-              Kelola dan pantau laporan masyarakat Pontianak.
+            </h1>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+              Kelola laporan yang masuk, perbarui status, dan tambahkan
+              catatan penanganan.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={refreshReports}
-            className="rounded-xl border border-blue-700 px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50"
+            className="inline-flex w-fit items-center gap-3 border border-civic-900 px-5 py-3 text-sm font-bold text-civic-900 transition-colors hover:bg-civic-100"
           >
-            Muat Ulang
+            <span aria-hidden="true">↻</span>
+            Muat ulang data
           </button>
-        </div>
+        </section>
 
-        <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Total Laporan</p>
-            <p className="mt-2 text-3xl font-extrabold text-slate-800">
-              {totalReports}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Menunggu</p>
-            <p className="mt-2 text-3xl font-extrabold text-yellow-600">
-              {pendingReports}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Sedang Diproses</p>
-            <p className="mt-2 text-3xl font-extrabold text-blue-600">
-              {processingReports}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-slate-500">Selesai</p>
-            <p className="mt-2 text-3xl font-extrabold text-green-600">
-              {completedReports}
-            </p>
-          </div>
-        </div>
-
-        <div className="mb-5">
-          <h2 className="text-2xl font-bold text-slate-800">
-            Seluruh Laporan
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Daftar laporan yang dikirim oleh masyarakat.
-          </p>
-        </div>
-
-        {loading && (
-          <p className="text-slate-500">Memuat seluruh laporan...</p>
+        {!loading && !error && (
+          <section className="grid grid-cols-2 border-b border-[#DCE2E7] py-7 sm:grid-cols-3 lg:grid-cols-5">
+            {summary.map((item, index) => (
+              <div
+                key={item.label}
+                className={`py-3 ${
+                  index > 0
+                    ? 'border-l border-[#DCE2E7] pl-5 sm:pl-7'
+                    : ''
+                }`}
+              >
+                <p className={`font-display text-3xl sm:text-4xl ${item.color}`}>
+                  {item.value}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-muted sm:text-sm">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </section>
         )}
 
-        {error && (
-          <div className="rounded-xl bg-red-50 p-4 text-red-600">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && reports.length === 0 && (
-          <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
-            <h3 className="font-bold text-slate-800">
-              Belum Ada Laporan
-            </h3>
-            <p className="mt-2 text-slate-500">
-              Belum ada laporan masyarakat yang masuk.
+        <section className="pt-9">
+          <div className="mb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
+              Data laporan
             </p>
+            <h2 className="mt-1 font-display text-3xl text-ink">
+              Seluruh laporan
+            </h2>
+            {!loading && !error && (
+              <p className="mt-2 text-sm text-muted">
+                {reports.length} laporan diterima
+              </p>
+            )}
           </div>
-        )}
 
-        <div className="space-y-5">
-          {reports.map((report) => (
-            <ReportAdminCard
-              key={report.id}
-              report={report}
-              onUpdated={refreshReports}
-            />
-          ))}
-        </div>
+          {loading && (
+            <div className="border-y border-[#DCE2E7] py-16 text-center">
+              <p className="text-sm text-muted">Memuat seluruh laporan...</p>
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
+            >
+              <p className="font-bold">Data laporan tidak dapat dimuat</p>
+              <p className="mt-1">{error}</p>
+            </div>
+          )}
+
+          {!loading && !error && reports.length === 0 && (
+            <div className="border-y border-[#DCE2E7] py-16 text-center">
+              <h3 className="font-display text-2xl text-ink">
+                Belum ada laporan
+              </h3>
+              <p className="mt-2 text-sm text-muted">
+                Belum ada laporan yang masuk ke sistem.
+              </p>
+            </div>
+          )}
+
+          {!loading && !error && reports.length > 0 && (
+            <div className="space-y-6">
+              {reports.map((report) => (
+                <ReportAdminCard
+                  key={report.id}
+                  report={report}
+                  onUpdated={refreshReports}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-14 flex flex-col justify-between gap-2 border-t border-[#DCE2E7] pt-5 text-xs text-muted sm:flex-row">
+          <p>Lapor! Pontianak — Simulasi platform pelaporan warga.</p>
+          <p>Bukan layanan resmi pemerintah.</p>
+        </footer>
       </div>
     </main>
   )

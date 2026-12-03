@@ -64,3 +64,11 @@ export const updateReportStatus = async (id, status, handlingNote) => {
   return response.data
 }
 
+// Melacak laporan berdasarkan kode pelacakan secara publik.
+export const trackReport = async (trackingCode) => {
+  const response = await api.get(
+    `/reports/track/${encodeURIComponent(trackingCode)}`,
+  )
+
+  return response.data
+}
