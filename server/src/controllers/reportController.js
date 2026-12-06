@@ -287,3 +287,178 @@ export const trackReport = async (req, res) => {
     });
   }
 };
+
+
+// Status laporan yang boleh ditampilkan kepada publik.
+const PUBLIC_REPORT_STATUSES = [
+  "PENDING",
+  "IN_PROGRESS",
+  "COMPLETED",
+];
+
+// Controller publik untuk mengambil daftar laporan dengan pencarian dan pagination.
+export const getPublicReports = async (req, res) => {
+  try {
+    const rawQuery = typeof req.query.q === "string" ? req.query.q : "";
+    const searchQuery = rawQuery.trim().slice(0, 100);
+
+    const searchWords = searchQuery
+      ? searchQuery.split(/\s+/)
+      : [];
+
+    const parsedPage = Number(req.query.page);
+    const page =
+      Number.isSafeInteger(parsedPage) && parsedPage > 0
+        ? parsedPage
+        : 1;
+
+    const limit = 9;
+    const skip = (page - 1) * limit;
+
+    // Setiap kata harus ditemukan pada salah satu field pencarian.
+    const where = {
+      status: {
+        in: PUBLIC_REPORT_STATUSES,
+      },
+      ...(searchWords.length > 0 && {
+        AND: searchWords.map((word) => ({
+          OR: [
+            {
+              title: {
+                contains: word,
+                mode: "insensitive",
+              },
+            },
+            {
+              description: {
+                contains: word,
+                mode: "insensitive",
+              },
+            },
+            {
+              location: {
+                contains: word,
+                mode: "insensitive",
+              },
+            },
+            {
+              category: {
+                is: {
+                  name: {
+                    contains: word,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            },
+          ],
+        })),
+      }),
+    };
+
+    // Mengambil daftar laporan dan jumlah total secara bersamaan.
+    const [reports, total] = await Promise.all([
+      prisma.report.findMany({
+        where,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          location: true,
+          photoUrl: true,
+          status: true,
+          createdAt: true,
+          category: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        orderBy: [
+          {
+            createdAt: "desc",
+          },
+          {
+            id: "desc",
+          },
+        ],
+        skip,
+        take: limit,
+      }),
+      prisma.report.count({
+        where,
+      }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Daftar laporan publik berhasil ditemukan.",
+      data: reports,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Kesalahan mengambil laporan publik:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengambil laporan publik.",
+    });
+  }
+};
+
+// Controller publik untuk mengambil detail laporan berdasarkan ID.
+export const getPublicReportById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const report = await prisma.report.findFirst({
+      where: {
+        id,
+        status: {
+          in: PUBLIC_REPORT_STATUSES,
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        location: true,
+        photoUrl: true,
+        status: true,
+        handlingNote: true,
+        createdAt: true,
+        updatedAt: true,
+        category: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (!report) {
+      return res.status(404).json({
+        success: false,
+        message: "Laporan tidak ditemukan.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Detail laporan publik berhasil ditemukan.",
+      data: report,
+    });
+  } catch (error) {
+    console.error("Kesalahan mengambil detail laporan publik:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengambil detail laporan.",
+    });
+  }
+};
