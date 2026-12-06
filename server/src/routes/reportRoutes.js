@@ -1,4 +1,5 @@
 import { Router } from "express";
+
 import {
   createReport,
   getMyReports,
@@ -6,15 +7,21 @@ import {
   getAllReports,
   updateReportStatus,
   trackReport,
+  getPublicReports,
+  getPublicReportById,
 } from "../controllers/reportController.js";
+
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
 import { uploadReportPhoto } from "../middlewares/uploadMiddleware.js";
 
 const router = Router();
 
+
 // Endpoint publik: tidak membutuhkan autentikasi.
 router.get("/track/:trackingCode", trackReport);
+router.get("/public", getPublicReports);
+router.get("/public/:id", getPublicReportById);
 
 // Semua endpoint berikutnya wajib melewati autentikasi.
 router.use(authMiddleware);
