@@ -72,3 +72,21 @@ export const trackReport = async (trackingCode) => {
 
   return response.data
 }
+
+// Mengambil katalog laporan publik dengan pencarian dan pagination.
+export const getPublicReports = async (search = '', page = 1) => {
+  const response = await api.get('/reports/public', {
+    params: {
+      q: search,
+      page,
+    },
+  })
+
+  return response.data
+}
+
+// Mengambil detail laporan publik berdasarkan ID.
+export const getPublicReportById = async (id) => {
+  const response = await api.get(`/reports/public/${encodeURIComponent(id)}`)
+  return response.data
+}

@@ -1,259 +1,369 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { trackReport } from '../services/reportService'
+import { getPublicReports } from '../services/reportService'
 
 const statusConfig = {
   PENDING: {
-    label: 'Menunggu Diproses',
-    color: 'bg-amber-50 text-amber-800 border-amber-200',
-    description: 'Laporan sudah diterima dan menunggu penanganan.',
+    label: 'Menunggu',
+    style: 'bg-amber-50 text-amber-800 border-amber-200',
+    marker: 'bg-amber-500',
   },
   IN_PROGRESS: {
     label: 'Sedang Diproses',
-    color: 'bg-blue-50 text-blue-800 border-blue-200',
-    description: 'Laporan sedang ditindaklanjuti.',
+    style: 'bg-blue-50 text-blue-800 border-blue-200',
+    marker: 'bg-blue-600',
   },
   COMPLETED: {
     label: 'Selesai',
-    color: 'bg-green-50 text-green-800 border-green-200',
-    description: 'Penanganan laporan telah diselesaikan.',
-  },
-  REJECTED: {
-    label: 'Ditolak',
-    color: 'bg-red-50 text-red-800 border-red-200',
-    description: 'Laporan tidak dapat ditindaklanjuti.',
+    style: 'bg-green-50 text-green-800 border-green-200',
+    marker: 'bg-green-600',
   },
 }
 
-function formatDate(date) {
-  return new Intl.DateTimeFormat('id-ID', {
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(date))
-}
+  })
 
 function TrackReportPage() {
-  const [trackingCode, setTrackingCode] = useState('')
-  const [report, setReport] = useState(null)
+  const [reports, setReports] = useState([])
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    totalPages: 0,
+    limit: 9,
+  })
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (event) => {
+  useEffect(() => {
+    let active = true
+
+    const fetchReports = async () => {
+      setLoading(true)
+      setError('')
+
+      try {
+        const response = await getPublicReports(search, page)
+
+        if (active) {
+          setReports(response.data || [])
+          setPagination(
+            response.pagination || {
+              page: 1,
+              total: 0,
+              totalPages: 0,
+              limit: 9,
+            },
+          )
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              'Gagal mengambil daftar laporan publik.',
+          )
+          setReports([])
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchReports()
+
+    return () => {
+      active = false
+    }
+  }, [search, page])
+
+  const handleSearch = (event) => {
     event.preventDefault()
-
-    if (!trackingCode.trim()) {
-      setError('Masukkan kode pelacakan terlebih dahulu.')
-      setReport(null)
-      return
-    }
-
-    setLoading(true)
-    setError('')
-    setReport(null)
-
-    try {
-      const response = await trackReport(trackingCode.trim())
-      setReport(response.data)
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          'Terjadi kesalahan saat mencari laporan. Silakan coba lagi.',
-      )
-    } finally {
-      setLoading(false)
-    }
+    setPage(1)
+    setSearch(searchInput.trim())
   }
 
-  const status = report ? statusConfig[report.status] : null
+  const handleResetSearch = () => {
+    setSearchInput('')
+    setSearch('')
+    setPage(1)
+  }
+
+  const pages = Array.from(
+    { length: pagination.totalPages },
+    (_, index) => index + 1,
+  )
 
   return (
-    <div className="min-h-screen bg-paper">
-      <header className="border-b border-slate-200 bg-paper">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+    <main className="min-h-screen bg-paper">
+      <header className="border-b border-[#DCE2E7] bg-paper">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center bg-civic-900 text-lg font-bold text-white">
-              L
+            <span className="flex h-10 w-10 items-center justify-center bg-civic-900 text-sm font-bold text-white">
+              LP
             </span>
-            <span className="text-lg font-bold tracking-tight text-civic-950">
-              Lapor! Pontianak
+            <span className="text-lg font-bold tracking-tight text-ink">
+              Lapor<span className="text-civic-700">!</span>
+              <span className="ml-1 font-normal text-muted">Pontianak</span>
             </span>
           </Link>
 
           <Link
             to="/"
-            className="text-sm font-semibold text-civic-900 transition hover:text-civic-700"
+            className="text-sm font-semibold text-civic-900 transition-colors hover:text-civic-700"
           >
-            Kembali ke Beranda
+            <span aria-hidden="true">← </span>
+            <span className="hidden sm:inline">Kembali ke beranda</span>
+            <span className="sm:hidden">Beranda</span>
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="mb-10 max-w-2xl">
+      <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+        <section className="border-b border-[#DCE2E7] pb-9">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-civic-700">
-            Pelacakan Laporan
+            Transparansi / Laporan publik
           </p>
 
-          <h1 className="font-display text-4xl leading-tight text-civic-950 sm:text-5xl">
-            Periksa status laporan kamu.
+          <h1 className="max-w-3xl font-display text-4xl leading-tight text-ink sm:text-5xl">
+            Laporan warga, perkembangan untuk semua.
           </h1>
 
-          <p className="mt-5 text-base leading-relaxed text-muted">
-            Masukkan kode pelacakan yang diperoleh setelah mengirim laporan
-            untuk melihat perkembangan penanganannya.
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            Lihat berbagai laporan fasilitas publik di Pontianak dan pantau
+            perkembangan penanganannya secara terbuka.
           </p>
-        </div>
+        </section>
 
-        <form
-          onSubmit={handleSubmit}
-          className="border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-        >
-          <label
-            htmlFor="trackingCode"
-            className="mb-2 block text-sm font-bold text-ink"
+        <section className="border-b border-[#DCE2E7] py-7">
+          <form
+            onSubmit={handleSearch}
+            className="flex flex-col gap-3 sm:flex-row"
           >
-            Kode pelacakan
-          </label>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="public-report-search" className="sr-only">
+              Cari laporan berdasarkan kata kunci
+            </label>
             <input
-              id="trackingCode"
-              type="text"
-              value={trackingCode}
-              onChange={(event) => setTrackingCode(event.target.value)}
-              placeholder="Masukkan kode laporan"
-              className="min-w-0 flex-1 border border-slate-300 bg-paper px-4 py-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-civic-700 focus:ring-2 focus:ring-civic-100"
+              id="public-report-search"
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Cari judul, deskripsi, lokasi, atau kategori..."
+              className="min-w-0 flex-1 border border-slate-300 bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-civic-700 focus:ring-2 focus:ring-civic-100"
             />
 
             <button
               type="submit"
               disabled={loading}
-              className="bg-civic-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-civic-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="bg-civic-900 px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-civic-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? 'Mencari...' : 'Lacak Laporan'}
+              Cari laporan
             </button>
+
+            {search && (
+              <button
+                type="button"
+                onClick={handleResetSearch}
+                className="border border-slate-300 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+              >
+                Reset
+              </button>
+            )}
+          </form>
+        </section>
+
+        <section className="pt-9">
+          <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
+                Arsip keterbukaan
+              </p>
+              <h2 className="mt-1 font-display text-2xl text-ink sm:text-3xl">
+                Daftar laporan
+              </h2>
+            </div>
+
+            {!loading && !error && (
+              <p className="text-sm text-muted">
+                {pagination.total} laporan ditemukan
+              </p>
+            )}
           </div>
 
-          <p className="mt-3 text-xs text-muted">
-            Gunakan kode pelacakan yang tertera pada detail laporan kamu.
-          </p>
-        </form>
+          {loading && (
+            <div className="border-y border-[#DCE2E7] py-16 text-center">
+              <p className="text-sm text-muted">Memuat laporan publik...</p>
+            </div>
+          )}
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-6 border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
+          {error && (
+            <div
+              role="alert"
+              className="border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
+            >
+              <p className="font-bold">Laporan tidak dapat dimuat</p>
+              <p className="mt-1">{error}</p>
+            </div>
+          )}
 
-        {report && (
-          <section className="mt-10 border border-slate-200 bg-white">
-            <div className="border-b border-slate-200 p-6 sm:p-8">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                    Hasil Pelacakan
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl text-civic-950">
-                    {report.title}
-                  </h2>
-                  <p className="mt-2 text-sm text-muted">
-                    {report.trackingCode}
-                  </p>
-                </div>
+          {!loading && !error && reports.length === 0 && (
+            <div className="border-y border-[#DCE2E7] py-16 text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-civic-700">
+                Tidak ada hasil
+              </p>
+              <h3 className="mt-3 font-display text-3xl text-ink">
+                Laporan belum ditemukan.
+              </h3>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
+                Coba gunakan kata kunci lain atau hapus pencarian untuk melihat
+                seluruh laporan publik.
+              </p>
+              {search && (
+                <button
+                  type="button"
+                  onClick={handleResetSearch}
+                  className="mt-6 bg-civic-900 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-civic-700"
+                >
+                  Tampilkan semua laporan
+                </button>
+              )}
+            </div>
+          )}
 
-                {status && (
-                  <span
-                    className={`inline-flex w-fit border px-3 py-2 text-xs font-bold ${status.color}`}
+          {!loading && !error && reports.length > 0 && (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {reports.map((report) => {
+                const status = statusConfig[report.status] || {
+                  label: report.status,
+                  style: 'border-slate-200 bg-surface text-muted',
+                  marker: 'bg-muted',
+                }
+
+                return (
+                  <article
+                    key={report.id}
+                    className="group flex min-w-0 flex-col border border-[#DCE2E7] bg-white transition-shadow hover:shadow-md"
                   >
-                    {status.label}
-                  </span>
-                )}
-              </div>
+                    {report.photoUrl ? (
+                      <img
+                        src={report.photoUrl}
+                        alt={`Foto ${report.title}`}
+                        loading="lazy"
+                        className="h-52 w-full bg-surface object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-52 items-center justify-center bg-surface text-sm text-muted">
+                        Foto tidak tersedia
+                      </div>
+                    )}
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-xs font-bold uppercase tracking-[0.12em] text-civic-700">
+                          {report.category?.name || 'Kategori tidak tersedia'}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-2 border px-2.5 py-1 text-[11px] font-bold ${status.style}`}
+                        >
+                          <span className={`h-2 w-2 rounded-full ${status.marker}`} />
+                          {status.label}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 break-words font-display text-2xl leading-snug text-ink transition-colors group-hover:text-civic-900">
+                        {report.title}
+                      </h3>
+
+                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">
+                        {report.description}
+                      </p>
+
+                      <div className="mt-5 space-y-2 border-t border-[#E8ECEF] pt-4 text-xs text-muted">
+                        <p className="flex items-start gap-2">
+                          <span aria-hidden="true">⌖</span>
+                          <span className="break-words">{report.location}</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span aria-hidden="true">◷</span>
+                          {formatDate(report.createdAt)}
+                        </p>
+                      </div>
+
+                      <Link
+                        to={`/track/${report.id}`}
+                        className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-civic-900 transition-colors hover:text-civic-700"
+                      >
+                        Lihat detail laporan
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
+          )}
 
-            <div className="space-y-7 p-6 sm:p-8">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Informasi Laporan
-                </p>
+          {!loading && !error && pagination.totalPages > 1 && (
+            <nav
+              aria-label="Navigasi halaman laporan"
+              className="mt-10 flex flex-wrap items-center justify-center gap-2"
+            >
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page === 1}
+                className="border border-[#DCE2E7] px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sebelumnya
+              </button>
 
-                <dl className="mt-4 grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs text-muted">Kategori</dt>
-                    <dd className="mt-1 text-sm font-semibold text-ink">
-                      {report.category}
-                    </dd>
-                  </div>
+              {pages.map((pageNumber) => (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  onClick={() => setPage(pageNumber)}
+                  aria-current={pageNumber === page ? 'page' : undefined}
+                  className={`min-w-10 border px-3 py-2 text-sm font-bold transition-colors ${
+                    pageNumber === page
+                      ? 'border-civic-900 bg-civic-900 text-white'
+                      : 'border-[#DCE2E7] text-ink hover:bg-surface'
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              ))}
 
-                  <div>
-                    <dt className="text-xs text-muted">Lokasi</dt>
-                    <dd className="mt-1 text-sm font-semibold text-ink">
-                      {report.location}
-                    </dd>
-                  </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) =>
+                    Math.min(pagination.totalPages, current + 1),
+                  )
+                }
+                disabled={page === pagination.totalPages}
+                className="border border-[#DCE2E7] px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Berikutnya
+              </button>
+            </nav>
+          )}
+        </section>
 
-                  <div>
-                    <dt className="text-xs text-muted">Tanggal laporan</dt>
-                    <dd className="mt-1 text-sm font-semibold text-ink">
-                      {formatDate(report.createdAt)}
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt className="text-xs text-muted">Terakhir diperbarui</dt>
-                    <dd className="mt-1 text-sm font-semibold text-ink">
-                      {formatDate(report.updatedAt)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="border-t border-slate-200 pt-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Deskripsi
-                </p>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
-                  {report.description}
-                </p>
-              </div>
-
-              <div className="border-t border-slate-200 pt-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Status Penanganan
-                </p>
-
-                <p className="mt-3 text-sm font-semibold text-ink">
-                  {status?.description || 'Status laporan belum tersedia.'}
-                </p>
-
-                {report.handlingNote && (
-                  <div className="mt-4 bg-surface p-4">
-                    <p className="text-xs font-bold text-muted">
-                      Catatan penanganan
-                    </p>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">
-                      {report.handlingNote}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        <p className="mt-10 text-center text-xs leading-relaxed text-muted">
-          Lapor! Pontianak merupakan proyek simulasi akademik dan bukan layanan
-          resmi pemerintah.
-        </p>
-      </main>
-    </div>
+        <footer className="mt-14 flex flex-col justify-between gap-2 border-t border-[#DCE2E2] pt-5 text-xs text-muted sm:flex-row">
+          <p>Lapor! Pontianak — Simulasi platform pelaporan warga.</p>
+          <p>Bukan layanan resmi pemerintah.</p>
+        </footer>
+      </div>
+    </main>
   )
 }
 
