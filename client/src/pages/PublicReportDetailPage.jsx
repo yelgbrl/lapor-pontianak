@@ -267,4 +267,3 @@ function PublicReportDetailPage() {
 }
 
 export default PublicReportDetailPage
-
